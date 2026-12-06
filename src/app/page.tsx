@@ -11,6 +11,7 @@ import {
   mimeToExt,
   renderToBlob,
   resolveDimensions,
+  TargetSizeResult,
 } from "@/lib/compressor";
 
 interface StudioItem {
@@ -191,6 +192,14 @@ export default function HomePage() {
 
         const nextUrl = URL.createObjectURL(result.blob);
         const elapsedMs = Math.round(performance.now() - start);
+        const targetInfo: StudioItem["targetInfo"] =
+          cfg.mode === "target"
+            ? {
+                hitTarget: (result as TargetSizeResult).hitTarget,
+                iterations: (result as TargetSizeResult).iterations,
+                targetBytes: cfg.targetBytes,
+              }
+            : null;
 
         setItems((prev) =>
           prev.map((it, i) => {
@@ -204,14 +213,7 @@ export default function HomePage() {
               compHeight: result.height,
               compQuality: result.quality,
               elapsedMs,
-              targetInfo:
-                "hitTarget" in result
-                  ? {
-                      hitTarget: result.hitTarget,
-                      iterations: result.iterations,
-                      targetBytes: cfg.mode === "target" ? cfg.targetBytes : 0,
-                    }
-                  : null,
+              targetInfo,
             };
           })
         );
